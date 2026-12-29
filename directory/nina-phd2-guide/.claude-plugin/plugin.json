@@ -1,0 +1,9 @@
+{
+  "name": "nina-phd2-guide",
+  "displayName": "NINA + PHD2 imaging guide",
+  "description": "Helps Claude check, troubleshoot and tune a deep-sky imaging night with N.I.N.A. and PHD2 on Windows, with optional ASCOM/OnStep reads. Text only. Unofficial.",
+  "version": "0.1.0",
+  "author": { "name": "Daniel Mead" },
+  "license": "MIT",
+  "keywords": ["astrophotography", "nina", "phd2", "autoguiding", "telescope", "ascom", "onstep"]
+}
