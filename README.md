@@ -13,6 +13,23 @@ Ask Claude how the night is going, why the guiding got worse, or to keep watch u
 - PHD2 with **Tools > Enable Server** ticked
 - Claude Code on that computer
 
+## Install
+
+In Claude Code 2.1.275 or later:
+
+```
+/plugin install nina-phd2 --marketplace dmead/nina-phd2
+```
+
+In older versions, in two steps:
+
+```
+/plugin marketplace add dmead/nina-phd2
+/plugin install nina-phd2@nina-phd2-skill
+```
+
+Then ask Claude to set up the nina-phd2 skill. The first run only reads your equipment and shows what is missing.
+
 ## What it does
 
 - Status of camera, mount, filters, last subs, errors and guiding in one look
