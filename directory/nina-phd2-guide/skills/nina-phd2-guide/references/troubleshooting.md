@@ -25,7 +25,7 @@ Measure it as in [guiding.md](guiding.md). Before touching settings, rule out:
 - After an autofocus started through the API, check the image size: the camera can be left at 2x2 binning.
 
 ## The meridian flip failed or never came
-- `equipment/mount/info`: pier side, tracking, time to flip. `application/logs?lineCount=100&level=WARNING` shows NINA's side.
+- `equipment/mount/info`: pier side, tracking, time to flip. `application/logs` with `lineCount=100`, `level=WARNING` shows NINA's side.
 - Never came: the flip is switched off in the active profile, or the sequence has no flip trigger, or the profile was switched after the sequence was loaded.
 - The mount stopped before the flip: its own meridian limit is earlier than NINA's flip time. The mount's limit must lie beyond NINA's "minutes after meridian".
 - Flipped, but guiding ran away: PHD2's Dec output needs reversing after a flip on some mounts (Brain > Guiding > "Reverse Dec output after meridian flip"), or the mount doesn't report its pier side.
@@ -58,7 +58,7 @@ PHD2 was still looping or guiding. Pulses during a slew can end it early on some
 ## The cooler
 - At 100 % power and not reaching the target: pick a set point the camera can hold at 60-80 % and take new darks for it.
 - Off after a reconnect, or after another program used the camera: switch it on again and list the subs taken warm.
-- One camera went back to its old temperature by itself after NINA had switched the cooler off. Look again ten minutes after the warm-up. If it is cold again, `equipment/camera/cool?temperature=15&minutes=10` switches the cooler back on at a warm set point; after that, only the camera's 12 V switch turns it off.
+- One camera went back to its old temperature by itself after NINA had switched the cooler off. Look again ten minutes after the warm-up. If it is cold again, `equipment/camera/cool` with `temperature=15`, `minutes=10` switches the cooler back on at a warm set point; after that, only the camera's 12 V switch turns it off.
 
 ## The sequence runs on into daylight
 The simple sequencer can't be stopped through the API; the user must press stop in NINA. The Advanced Sequencer: `sequence/stop`. Prevent it with an altitude or time condition on the target.

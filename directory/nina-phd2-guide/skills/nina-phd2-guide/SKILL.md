@@ -11,7 +11,7 @@ Two local interfaces do the work:
 - **PHD2**: its event server, TCP port 4400. Methods and events: [references/phd2-api.md](references/phd2-api.md).
 - **ASCOM / OnStep** (optional): only for what NINA can't show. Read [references/ascom-onstep.md](references/ascom-onstep.md) before using it.
 
-The examples are for Windows PowerShell 5.1.
+This skill holds no ready-made commands. It says what to read and what the answer means. Write the calls yourself, keep them short enough for the user to check, and use only these local interfaces.
 
 ## Rules, and why
 
@@ -35,16 +35,16 @@ Read `equipment/info` and `profile/show?active=true` from NINA, and `get_app_sta
 
 ## The first look, every time
 
-```powershell
-$api = 'http://localhost:1888/v2/api'
-$e = (Invoke-RestMethod "$api/equipment/info" -TimeoutSec 10).Response
-$e.Camera | Format-List Connected, CameraState, IsExposing, Temperature, TemperatureSetPoint, CoolerOn, CoolerPower, BinX
-$e.Mount | Format-List Connected, Altitude, SideOfPier, TrackingEnabled, TrackingMode, Slewing, AtPark, TimeToMeridianFlipString
-$e.FlatDevice | Format-List Connected, CoverState
-(Invoke-RestMethod "$api/image-history?all=true" -TimeoutSec 10).Response | Select-Object -Last 4 | Format-Table Date, Filter, ExposureTime, HFR, Stars, Median, RmsText
-```
+Read these from NINA. The data is under `Response` in each reply. Allow about 10 seconds per call.
 
-Then ask PHD2 for its state, using the call in [references/phd2-api.md](references/phd2-api.md).
+| Read | Values to report |
+|---|---|
+| `equipment/info`, the `Camera` part | `Connected`, `CameraState`, `IsExposing`, `Temperature`, `TemperatureSetPoint`, `CoolerOn`, `CoolerPower`, `BinX` |
+| `equipment/info`, the `Mount` part | `Connected`, `Altitude`, `SideOfPier`, `TrackingEnabled`, `TrackingMode`, `Slewing`, `AtPark`, `TimeToMeridianFlipString` |
+| `equipment/info`, the `FlatDevice` part | `Connected`, `CoverState` |
+| `image-history?all=true`, the last four entries | `Date`, `Filter`, `ExposureTime`, `HFR`, `Stars`, `Median`, `RmsText` |
+
+Then ask PHD2 for its state, as described in [references/phd2-api.md](references/phd2-api.md).
 
 What you want to see: camera at its set point with cooler power below about 80 %, cover open, tracking on and sidereal, PHD2 `Guiding`, and new subs with a steady HFR and star count.
 
@@ -56,11 +56,11 @@ Do the first look every 15 to 30 minutes, and measure guiding over the same time
 |---|---|
 | HFR more than 1.4 times the best recent sub of the same filter and exposure | Focus, wind, trailing |
 | Fewer than half the stars of the best recent sub of the same filter and exposure | Cloud, dew, an obstruction |
-| Guiding RMS well above normal in three subs in a row | See guiding.md |
+| Guiding RMS well above normal in three subs in a row | See [references/guiding.md](references/guiding.md) |
 | No exposure running for 8 minutes | The sequence stopped, or it is waiting for something |
 | Mount not tracking in two checks in a row | A limit, a flip that failed, a park |
 | PHD2 not `Guiding` for 90 seconds | Lost star, or NINA stopped it for a slew |
-| A new ERROR line in NINA's log | Read the line, then troubleshooting.md |
+| A new ERROR line in NINA's log | Read the line, then [references/troubleshooting.md](references/troubleshooting.md) |
 
 Around the meridian flip, look a few minutes before `TimeToMeridianFlipString` reaches zero and again about ten minutes after. The pier side should have changed, with PHD2 guiding again and a new sub running.
 

@@ -2,19 +2,9 @@
 
 Checked against PHD2's own EventMonitoring page. TCP port 4400 (4401 for a second instance), switched on under **Tools > Enable Server**. One JSON object per line; replies carry `jsonrpc` and the request's `id`, and events arrive in between. On connecting, PHD2 first replays its present state (Version, CalibrationComplete, AppState and so on): don't mistake that for news.
 
-One call, in PowerShell. Change the text in the `$ask` line:
+One call goes like this. Connect to port 4400 on this computer. Send one line of JSON, such as `{"method":"get_app_state","id":1}`, ended by a line break. Read line by line until a line contains `jsonrpc`: that is the reply, and the lines before it are events. Give up after about 8 seconds without a line, and close the connection at the end.
 
-```powershell
-$ask = '{"method":"get_app_state","id":1}'
-$c = New-Object Net.Sockets.TcpClient 'localhost', 4400
-$s = $c.GetStream(); $s.ReadTimeout = 8000
-$b = [Text.Encoding]::ASCII.GetBytes($ask + "`r`n"); $s.Write($b, 0, $b.Length)
-$r = New-Object IO.StreamReader $s
-do { $l = $r.ReadLine() } until (-not $l -or $l -match '"jsonrpc"')
-$l; $c.Close()
-```
-
-With parameters, `$ask` looks like `{"method":"set_exposure","params":[2000],"id":1}`. In the table below, the parameters follow a bar.
+With parameters, the line looks like `{"method":"set_exposure","params":[2000],"id":1}`. In the table below, the parameters follow a bar.
 
 ## States
 

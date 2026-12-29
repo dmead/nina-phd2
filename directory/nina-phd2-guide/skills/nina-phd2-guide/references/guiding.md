@@ -8,17 +8,15 @@ If the subs are round and sharp, leave guiding alone, whatever the graph looks l
 
 ## Measuring it
 
-PHD2's newest guide log has one line per frame, with the raw error in pixels. This takes about the last half hour at 2-second exposures:
+PHD2's newest guide log has one line per frame, with the raw error in pixels. It is the newest `PHD2_GuideLog_*.txt` in the folder `PHD2` under the user's Documents. PHD2 is still writing to it, so open it for shared reading.
 
-```powershell
-$log = Get-ChildItem "$([Environment]::GetFolderPath('MyDocuments'))\PHD2\PHD2_GuideLog_*.txt" | Sort-Object LastWriteTime | Select-Object -Last 1
-$scale = [double](Select-String $log.FullName -Pattern 'Pixel scale = ([\d.]+)' | Select-Object -Last 1).Matches[0].Groups[1].Value
-$rows = @(Get-Content $log.FullName -Tail 800 | Where-Object { $_ -match '^\d+,[\d.]+,"Mount"' } | ForEach-Object { , ($_ -split ',') })
-$ra = @($rows | ForEach-Object { [double]$_[5] }); $de = @($rows | ForEach-Object { [double]$_[6] })
-$rms = { param($a) [math]::Sqrt(($a | ForEach-Object { $_ * $_ } | Measure-Object -Average).Average) }
-$lag = { param($a) $m = ($a | Measure-Object -Average).Average; $n = 0; $d = 0; for ($i = 0; $i -lt $a.Count; $i++) { $d += [math]::Pow($a[$i] - $m, 2); if ($i) { $n += ($a[$i] - $m) * ($a[$i - 1] - $m) } }; $n / $d }
-'{0} frames: RA {1:N2} Dec {2:N2} arcsec, lag-1 RA {3:N2} Dec {4:N2}' -f $rows.Count, ((& $rms $ra) * $scale), ((& $rms $de) * $scale), (& $lag $ra), (& $lag $de)
-```
+1. Take the last 800 lines: about half an hour at 2-second exposures.
+2. Keep the lines that begin with a frame number and a time and have `"Mount"` in the third column.
+3. The raw RA error is in the sixth column and the raw Dec error in the seventh, both in pixels.
+4. RMS, for each axis: the square root of the mean of the squared errors. Multiply it by the last `Pixel scale =` value in the log to get arcseconds.
+5. lag-1, for each axis: subtract the mean from every error. Multiply each result by the one before it and add these up. Divide by the sum of the squared results.
+
+Report the number of frames with the figures.
 
 Before you trust the figures, look at the lines themselves. "Guiding Begins" within them means that two targets are mixed. Leave out the time between "Settling started" and "Settling complete" after a dither, and minutes with an autofocus. Lines with `"DROP"` are frames without a star: count them. Columns 10 to 13 hold the pulses: RA length and direction, Dec length and direction.
 

@@ -54,7 +54,7 @@ Only PowerShell scripts, on your computer. They talk to NINA (port 1888) and PHD
 .\tests\run-tests.ps1 -Python C:\path\to\python.exe
 ```
 
-The folder `directory/nina-phd2-guide` holds a smaller, text-only edition for Anthropic's plugin directory: the same advice, without the scripts. `tests\test-guide.ps1` runs its example commands. Install one or the other, not both.
+The folder `directory/nina-phd2-guide` holds a smaller, text-only edition for Anthropic's plugin directory: the same advice, without scripts or commands. `tests\test-guide.ps1` checks that commands written from it work. Install one or the other, not both.
 
 ## Licence
 

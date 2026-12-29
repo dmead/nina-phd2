@@ -11,18 +11,11 @@ The user can see the driver's name in NINA's mount settings. Whether a second pr
 
 Unsure? Ask the user, or use Device Hub, which exists for sharing. Never connect during a slew. Afterwards, check that NINA still reads sensible values.
 
-A 32-bit-only driver needs the 32-bit PowerShell in `SysWOW64`. This reads and changes nothing:
-
-```powershell
-$t = New-Object -ComObject 'ASCOM.OnStep.Telescope'
-$mine = -not $t.Connected; if ($mine) { $t.Connected = $true }
-try { $t | Format-List Name, DriverVersion, RightAscension, Declination, Altitude, Azimuth, SideOfPier, Tracking, Slewing, AtPark, AtHome }
-finally { if ($mine) { $t.Connected = $false }; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($t) }
-```
+To read the mount, create the driver's COM object by its name, such as `ASCOM.OnStep.Telescope`. A 32-bit-only driver loads only into a 32-bit process. Look at `Connected` first. If it is false, set it to true for the reading and back to false afterwards; if it was already true, leave it alone. Read `Name`, `DriverVersion`, `RightAscension`, `Declination`, `Altitude`, `Azimuth`, `SideOfPier`, `Tracking`, `Slewing`, `AtPark` and `AtHome`, and change nothing else. Release the object at the end, also after an error.
 
 ## OnStep and OnStepX
 
-Queries go through the driver: inside the `try` above, `$t.CommandString(':GU#', $true)`. Use only the queries in this table.
+Queries go through the driver's `CommandString` method: the query as text, and true for the second argument (raw). Use only the queries in this table.
 
 | Query | Answer |
 |---|---|
