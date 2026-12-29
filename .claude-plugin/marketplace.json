@@ -1,0 +1,8 @@
+{
+  "name": "nina-phd2-skill",
+  "owner": { "name": "Daniel Mead" },
+  "description": "A Claude skill for imaging nights with N.I.N.A. and PHD2",
+  "plugins": [
+    { "name": "nina-phd2", "source": "./", "description": "Run, watch and troubleshoot a deep-sky imaging night with N.I.N.A. and PHD2" }
+  ]
+}
